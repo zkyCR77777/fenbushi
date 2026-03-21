@@ -1,0 +1,71 @@
+# 作业二：高并发读 — 容器编排（MySQL / Redis / 双后端 / Nginx）
+# 启动：docker compose up -d --build
+# 访问：http://localhost/ 静态页；http://localhost/api/v1/products 动态 API（经 Nginx 负载均衡到 8081/8082 对应实例）
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: fs-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: flash_sale
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  redis:
+    image: redis:7-alpine
+    container_name: fs-redis
+    ports:
+      - "6379:6379"
+
+  app1:
+    build: .
+    container_name: fs-app1
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      INSTANCE_ID: backend-8081
+      REDIS_HOST: redis
+    ports:
+      - "8081:8080"
+
+  app2:
+    build: .
+    container_name: fs-app2
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      INSTANCE_ID: backend-8082
+      REDIS_HOST: redis
+    ports:
+      - "8082:8080"
+
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: fs-nginx
+    depends_on:
+      - app1
+      - app2
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/html:/usr/share/nginx/html:ro
+
+volumes:
+  mysql_data:

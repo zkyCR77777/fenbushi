@@ -82,7 +82,7 @@
 | 方法 | 路径 | 说明 | 鉴权 |
 |------|------|------|------|
 | GET | `/api/v1/products` | 商品列表 | 否 |
-| GET | `/api/v1/products/{id}` | 商品详情 | 否 |
+| GET | `/api/v1/products/{id}` | 商品详情（作业二：Redis 缓存；响应头可能含 `X-App-Instance` 标识后端实例） | 否 |
 
 **商品对象主要字段**
 

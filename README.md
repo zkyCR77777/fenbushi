@@ -12,12 +12,26 @@
 | RESTful API 定义 | [docs/02-api.md](docs/02-api.md) |
 | 数据库 ER 图 | [docs/03-er-diagram.md](docs/03-er-diagram.md) |
 | 技术栈选型 | [docs/04-tech-stack.md](docs/04-tech-stack.md) |
+| 作业二：高并发读（Docker / Nginx / Redis） | [docs/05-homework2-high-concurrency-read.md](docs/05-homework2-high-concurrency-read.md) |
+
+## 作业二：一键容器环境（可选）
+
+```bash
+docker compose up -d --build
+```
+
+- 首页（静态，Nginx）：<http://localhost/>
+- API（经 Nginx 负载到两台后端）：<http://localhost/api/v1/products/1>  
+  响应头 **`X-App-Instance`** 可区分实例。
+
+详见 [docs/05-homework2-high-concurrency-read.md](docs/05-homework2-high-concurrency-read.md)。
 
 ## 环境要求
 
 - JDK 17+
 - Maven 3.8+
 - MySQL 8.x（本地或远程）
+- Redis 7+（**启用商品详情缓存时**需要；仅跑作业一可暂不装，作业二推荐用 `docker compose` 自带 Redis）
 
 ## 数据库准备
 
@@ -39,6 +53,10 @@ mvn spring-boot:run
 ```
 
 服务默认端口：**8080**。
+
+> **Redis**：启用商品详情缓存后需能连接 Redis（默认 `localhost:6379`）。若未安装，可先执行：  
+> `docker run -d -p 6379:6379 --name fs-redis redis:7-alpine`  
+> 或直接使用上方的 `docker compose` 全套环境。
 
 ## 接口速览
 

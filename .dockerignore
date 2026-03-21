@@ -1,0 +1,8 @@
+target/
+.git
+.idea
+*.iml
+docs/
+nginx/
+.gitignore
+README.md

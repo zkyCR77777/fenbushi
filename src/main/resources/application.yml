@@ -1,6 +1,11 @@
 spring:
   application:
     name: product-inventory-flash-sale
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
   datasource:
     url: jdbc:mysql://localhost:3306/flash_sale?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
     username: root
@@ -24,6 +29,18 @@ server:
 jwt:
   secret: "PleaseChangeThisSecretKeyToAtLeast32CharactersLong!!"
   expiration-ms: 86400000
+
+# 便于负载均衡压测时区分后端实例（Docker 中通过环境变量 INSTANCE_ID 注入）
+app:
+  instance-id: ${INSTANCE_ID:local}
+
+# 商品详情缓存（Redis）：TTL 基础秒数 + 随机抖动（缓解缓存雪崩）
+cache:
+  product-detail:
+    ttl-base-seconds: 300
+    ttl-jitter-seconds: 120
+    null-ttl-seconds: 60
+    lock-ttl-seconds: 10
 
 logging:
   level:

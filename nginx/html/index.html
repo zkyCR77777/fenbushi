@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>秒杀演示 — 静态页（Nginx 直出）</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body>
+  <header class="hero">
+    <h1>商品秒杀 · 动静分离演示</h1>
+    <p class="muted">本页由 <strong>Nginx</strong> 直接返回静态 HTML/CSS/JS；商品数据来自后端 API（经负载均衡）。</p>
+  </header>
+
+  <main class="card">
+    <h2>商品详情（动态接口）</h2>
+    <p class="hint">请求 <code>/api/v1/products/1</code>，响应头 <code>X-App-Instance</code> 可观察命中哪台后端。</p>
+    <div class="row">
+      <button id="btn-load" type="button">拉取商品 #1</button>
+      <span id="status" class="muted"></span>
+    </div>
+    <pre id="out" class="out"></pre>
+  </main>
+
+  <footer class="muted small">
+    作业二：静态压测可打 <code>/static/css/app.css</code>；动态压测可打 <code>/api/v1/products/1</code>。
+  </footer>
+
+  <script src="/static/js/app.js" defer></script>
+</body>
+</html>

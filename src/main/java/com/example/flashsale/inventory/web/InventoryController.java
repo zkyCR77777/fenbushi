@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -20,6 +21,7 @@ public class InventoryController {
     }
 
     @GetMapping("/{productId}")
+    @Transactional(readOnly = true)
     public ResponseEntity<ApiResponse<Inventory>> byProduct(@PathVariable long productId) {
         Inventory inv = inventoryMapper.findByProductId(productId);
         if (inv == null) {

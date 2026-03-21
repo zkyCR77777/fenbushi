@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -35,6 +36,7 @@ public class OrderController {
     }
 
     @PostMapping
+    @Transactional(readOnly = false)
     public ResponseEntity<ApiResponse<Map<String, Object>>> create(@Valid @RequestBody CreateOrderRequest request) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         User user = userMapper.findByUsername(auth.getName());
@@ -54,6 +56,7 @@ public class OrderController {
     }
 
     @GetMapping
+    @Transactional(readOnly = true)
     public ResponseEntity<ApiResponse<List<Order>>> myOrders() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         User user = userMapper.findByUsername(auth.getName());

@@ -1,23 +1,53 @@
-# 作业二：高并发读 — 容器编排（MySQL / Redis / 双后端 / Nginx）
+# 作业二 + 作业三：MySQL 主从、Redis、Elasticsearch、双后端、Nginx
 # 启动：docker compose up -d --build
-# 访问：http://localhost/ 静态页；http://localhost/api/v1/products 动态 API（经 Nginx 负载均衡到 8081/8082 对应实例）
+#
+# 读写分离验证：GET http://localhost:8081/api/v1/dev/db-routing/read 与 .../write
+# （从库 @@read_only 通常为 1，主库为 0；@@hostname 一般不同）
 services:
-  mysql:
-    image: mysql:8.0
-    container_name: fs-mysql
+  mysql-master:
+    image: docker.io/bitnami/mysql:8.0
+    container_name: fs-mysql-master
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: flash_sale
+      MYSQL_REPLICATION_MODE: master
+      MYSQL_REPLICATION_USER: repl
+      MYSQL_REPLICATION_PASSWORD: replpass
     ports:
       - "3306:3306"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - mysql_master_data:/bitnami/mysql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
-      interval: 5s
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 8s
       timeout: 5s
-      retries: 20
-      start_period: 30s
+      retries: 25
+      start_period: 40s
+
+  mysql-slave:
+    image: docker.io/bitnami/mysql:8.0
+    container_name: fs-mysql-slave
+    depends_on:
+      mysql-master:
+        condition: service_healthy
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_REPLICATION_MODE: slave
+      MYSQL_REPLICATION_USER: repl
+      MYSQL_REPLICATION_PASSWORD: replpass
+      MYSQL_MASTER_HOST: mysql-master
+      MYSQL_MASTER_PORT_NUMBER: 3306
+      MYSQL_MASTER_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_slave_data:/bitnami/mysql/data
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 8s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
 
   redis:
     image: redis:7-alpine
@@ -25,14 +55,34 @@ services:
     ports:
       - "6379:6379"
 
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.2
+    container_name: fs-elasticsearch
+    environment:
+      - "discovery.type=single-node"
+      - "xpack.security.enabled=false"
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -f http://localhost:9200 >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 50s
+
   app1:
     build: .
     container_name: fs-app1
     depends_on:
-      mysql:
+      mysql-master:
+        condition: service_healthy
+      mysql-slave:
         condition: service_healthy
       redis:
         condition: service_started
+      elasticsearch:
+        condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: docker
       INSTANCE_ID: backend-8081
@@ -44,10 +94,14 @@ services:
     build: .
     container_name: fs-app2
     depends_on:
-      mysql:
+      mysql-master:
+        condition: service_healthy
+      mysql-slave:
         condition: service_healthy
       redis:
         condition: service_started
+      elasticsearch:
+        condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: docker
       INSTANCE_ID: backend-8082
@@ -68,4 +122,5 @@ services:
       - ./nginx/html:/usr/share/nginx/html:ro
 
 volumes:
-  mysql_data:
+  mysql_master_data:
+  mysql_slave_data:

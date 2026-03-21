@@ -38,6 +38,8 @@
 | **Redis** | 缓存热点商品/库存、分布式限流、防刷；**作业二**已实现商品详情缓存（穿透/击穿/雪崩对策）。 |
 | **Docker / Docker Compose** | **作业二**：MySQL、Redis、多实例后端、Nginx 分容器编排。 |
 | **Nginx** | **作业二**：反向代理、负载均衡（可切换算法）、静态与动态分离。 |
+| **MySQL 主从 + 路由** | **作业三**：`AbstractRoutingDataSource` + `LazyConnectionDataSourceProxy`，按 `@Transactional(readOnly)` 分流；Docker 使用 Bitnami 主从。 |
+| **Elasticsearch 8** | **作业三（可选）**：`elasticsearch-java` 客户端，商品全文搜索与启动全量建索引。 |
 | **消息队列（如 RocketMQ / Kafka）** | 下单异步化、削峰、最终一致性补偿。 |
 | **注册与配置（如 Nacos）** | 微服务注册发现与配置管理（真正拆分后）。 |
 | **API 网关** | 统一鉴权、路由、限流（真正拆分后）。 |

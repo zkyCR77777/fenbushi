@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.util.Optional;
@@ -63,6 +64,7 @@ public class ProductDetailCacheService {
     /**
      * 查询商品详情（带缓存）。Redis 不可用时回退为直接查库。
      */
+    @Transactional(readOnly = true)
     public Optional<Product> findById(long id) {
         try {
             return findByIdWithCache(id);

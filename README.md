@@ -13,6 +13,7 @@
 | 数据库 ER 图 | [docs/03-er-diagram.md](docs/03-er-diagram.md) |
 | 技术栈选型 | [docs/04-tech-stack.md](docs/04-tech-stack.md) |
 | 作业二：高并发读（Docker / Nginx / Redis） | [docs/05-homework2-high-concurrency-read.md](docs/05-homework2-high-concurrency-read.md) |
+| 作业三：缓存 + 读写分离 + ES 搜索 | [docs/06-homework3-distributed-cache-rw-search.md](docs/06-homework3-distributed-cache-rw-search.md) |
 
 ## 作业二：一键容器环境（可选）
 
@@ -25,6 +26,13 @@ docker compose up -d --build
   响应头 **`X-App-Instance`** 可区分实例。
 
 详见 [docs/05-homework2-high-concurrency-read.md](docs/05-homework2-high-concurrency-read.md)。
+
+## 作业三（读写分离 / ES 搜索）
+
+- **读写分离探测**：`GET /api/v1/dev/db-routing/read` 与 `GET /api/v1/dev/db-routing/write`（Docker 主从环境下对比 `host` / `readOnly`）。
+- **商品搜索（Elasticsearch）**：`GET /api/v1/products/search?q=关键词`（`docker` 配置下默认启用 ES；本地可关闭 `app.elasticsearch.enabled`）。
+
+详见 [docs/06-homework3-distributed-cache-rw-search.md](docs/06-homework3-distributed-cache-rw-search.md)。
 
 ## 环境要求
 

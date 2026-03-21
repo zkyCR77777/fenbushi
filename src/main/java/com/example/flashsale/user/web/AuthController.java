@@ -15,6 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
@@ -40,6 +41,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
+    @Transactional(readOnly = false)
     public ResponseEntity<ApiResponse<Map<String, Object>>> register(@Valid @RequestBody RegisterRequest request) {
         if (userMapper.findByUsername(request.getUsername()) != null) {
             return ResponseEntity.badRequest().body(ApiResponse.fail(40001, "用户名已存在"));

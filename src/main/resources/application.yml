@@ -6,17 +6,30 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       timeout: 2s
-  datasource:
-    url: jdbc:mysql://localhost:3306/flash_sale?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
-    username: root
-    password: root
-    driver-class-name: com.mysql.cj.jdbc.Driver
   sql:
     init:
       mode: always
       schema-locations: classpath:schema.sql
       data-locations: classpath:data.sql
       continue-on-error: false
+
+# 读写分离：写库（主）/ 读库（从）。本地开发可将两者配成同一 URL。
+app:
+  instance-id: ${INSTANCE_ID:local}
+  datasource:
+    write:
+      jdbc-url: jdbc:mysql://localhost:3306/flash_sale?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+      username: root
+      password: root
+    read:
+      jdbc-url: jdbc:mysql://localhost:3306/flash_sale?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+      username: root
+      password: root
+  # 作业三（可选）：Elasticsearch 商品搜索；false 时不连 ES
+  elasticsearch:
+    enabled: ${ES_ENABLED:false}
+    host: ${ES_HOST:localhost}
+    port: ${ES_PORT:9200}
 
 mybatis:
   mapper-locations: classpath:mapper/**/*.xml
@@ -29,10 +42,6 @@ server:
 jwt:
   secret: "PleaseChangeThisSecretKeyToAtLeast32CharactersLong!!"
   expiration-ms: 86400000
-
-# 便于负载均衡压测时区分后端实例（Docker 中通过环境变量 INSTANCE_ID 注入）
-app:
-  instance-id: ${INSTANCE_ID:local}
 
 # 商品详情缓存（Redis）：TTL 基础秒数 + 随机抖动（缓解缓存雪崩）
 cache:

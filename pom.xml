@@ -75,6 +75,12 @@
             <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- 作业三（可选）：Elasticsearch Java API，不使用 spring-data-elasticsearch 自动配置 -->
+        <dependency>
+            <groupId>co.elastic.clients</groupId>
+            <artifactId>elasticsearch-java</artifactId>
+            <version>8.14.0</version>
+        </dependency>
     </dependencies>
 
     <build>

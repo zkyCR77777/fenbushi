@@ -83,6 +83,16 @@
 |------|------|------|------|
 | GET | `/api/v1/products` | 商品列表 | 否 |
 | GET | `/api/v1/products/{id}` | 商品详情（作业二：Redis 缓存；响应头可能含 `X-App-Instance` 标识后端实例） | 否 |
+| GET | `/api/v1/products/search?q=` | 商品搜索（作业三：Elasticsearch，未启用时 503） | 否 |
+
+### 作业三：读写分离探测（开发演示）
+
+| 方法 | 路径 | 说明 | 鉴权 |
+|------|------|------|------|
+| GET | `/api/v1/dev/db-routing/read` | 只读事务，走读库 | 否 |
+| GET | `/api/v1/dev/db-routing/write` | 写事务，走写库 | 否 |
+
+响应 `data` 示例：`{ "host": "...", "readOnly": 0 }`（字段来自 `@@hostname`、`@@read_only`）。
 
 **商品对象主要字段**
 

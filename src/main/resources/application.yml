@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: product-inventory-flash-sale
+  datasource:
+    url: jdbc:mysql://localhost:3306/flash_sale?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
+      continue-on-error: false
+
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+server:
+  port: 8080
+
+jwt:
+  secret: "PleaseChangeThisSecretKeyToAtLeast32CharactersLong!!"
+  expiration-ms: 86400000
+
+logging:
+  level:
+    com.example.flashsale: DEBUG

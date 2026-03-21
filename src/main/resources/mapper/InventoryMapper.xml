@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.flashsale.inventory.InventoryMapper">
+
+    <select id="findByProductId" resultType="com.example.flashsale.inventory.model.Inventory">
+        SELECT id, product_id AS productId, total_qty AS totalQty,
+               available_qty AS availableQty, version
+        FROM inventory
+        WHERE product_id = #{productId}
+    </select>
+</mapper>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.flashsale.user.UserMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO users (username, password_hash, email)
+        VALUES (#{username}, #{passwordHash}, #{email})
+    </insert>
+
+    <select id="findByUsername" resultType="com.example.flashsale.user.model.User">
+        SELECT id, username, password_hash AS passwordHash, email, created_at AS createdAt
+        FROM users
+        WHERE username = #{username}
+    </select>
+</mapper>

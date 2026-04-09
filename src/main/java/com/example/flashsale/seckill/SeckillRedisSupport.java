@@ -15,6 +15,7 @@ public class SeckillRedisSupport {
     public static final String STOCK_PREFIX = "seckill:stock:";
     public static final String IDEM_PREFIX = "seckill:idem:";
     public static final String RESULT_PREFIX = "seckill:result:";
+    public static final String PAY_RESULT_PREFIX = "pay:result:";
 
     /**
      * KEYS[1]=stockKey KEYS[2]=idemKey ARGV[1]=qty
@@ -72,5 +73,13 @@ public class SeckillRedisSupport {
 
     public void initStock(long productId, int availableQty) {
         redis.opsForValue().set(STOCK_PREFIX + productId, String.valueOf(availableQty));
+    }
+
+    public void setPayResult(String payRequestId, String json) {
+        redis.opsForValue().set(PAY_RESULT_PREFIX + payRequestId, json, java.time.Duration.ofHours(24));
+    }
+
+    public String getPayResult(String payRequestId) {
+        return redis.opsForValue().get(PAY_RESULT_PREFIX + payRequestId);
     }
 }

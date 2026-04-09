@@ -42,6 +42,10 @@ app:
     port: ${ES_PORT:9200}
   seckill:
     kafka-topic: seckill-orders
+  tcc:
+    poll-interval-ms: ${TCC_POLL_INTERVAL_MS:3000}
+    batch-size: ${TCC_BATCH_SIZE:50}
+    max-retries: ${TCC_MAX_RETRIES:3}
   snowflake:
     worker-id: ${SNOWFLAKE_WORKER_ID:1}
 
@@ -52,6 +56,12 @@ mybatis:
 
 server:
   port: 8080
+
+spring:
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql,classpath:tcc-schema.sql
 
 jwt:
   secret: "PleaseChangeThisSecretKeyToAtLeast32CharactersLong!!"

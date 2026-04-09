@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.flashsale.tcc.TccOutboxMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tcc_outbox (request_id, xid, action, status, max_retries, payload)
+        VALUES (#{requestId}, #{xid}, #{action}, #{status}, #{maxRetries}, #{payload})
+    </insert>
+</mapper>

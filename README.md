@@ -15,6 +15,7 @@
 | 作业二：高并发读（Docker / Nginx / Redis） | [docs/05-homework2-high-concurrency-read.md](docs/05-homework2-high-concurrency-read.md) |
 | 作业三：缓存 + 读写分离 + ES 搜索 | [docs/06-homework3-distributed-cache-rw-search.md](docs/06-homework3-distributed-cache-rw-search.md) |
 | 高并发写：秒杀 / Kafka / Snowflake | [docs/07-high-concurrency-write.md](docs/07-high-concurrency-write.md) |
+| 作业五：事务与一致性 | [docs/08-transaction-consistency.md](docs/08-transaction-consistency.md) |
 
 ## 作业二：一键容器环境（可选）
 
@@ -41,6 +42,14 @@ docker compose up -d --build
 - 需 **Kafka**（默认 `localhost:9092`，可用环境变量 `KAFKA_BOOTSTRAP_SERVERS`）。`docker compose` 已包含 Kafka + ZooKeeper。
 
 详见 [docs/07-high-concurrency-write.md](docs/07-high-concurrency-write.md)。
+
+## 作业五：事务与一致性（TCC）
+
+- **Redis 预扣减**：`POST /api/v1/orders/seckill`（TCC Try，Lua 原子防超卖）
+- **订单支付**：`POST /api/v1/orders/{orderId}/pay`，轮询 `GET /api/v1/orders/result/pay/{payRequestId}`
+- 支付回调：`POST /api/v1/orders/{orderId}/pay/callback`（模拟第三方回调触发 TCC Confirm/Cancel）
+
+详见 [docs/08-transaction-consistency.md](docs/08-transaction-consistency.md)。
 
 ## 环境要求
 

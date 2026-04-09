@@ -11,5 +11,7 @@ public interface OrderMapper {
 
     int insert(Order order);
 
+    Order findById(@Param("id") long id);
+
     List<Order> listByUserId(@Param("userId") long userId);
 }

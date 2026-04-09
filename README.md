@@ -14,6 +14,7 @@
 | 技术栈选型 | [docs/04-tech-stack.md](docs/04-tech-stack.md) |
 | 作业二：高并发读（Docker / Nginx / Redis） | [docs/05-homework2-high-concurrency-read.md](docs/05-homework2-high-concurrency-read.md) |
 | 作业三：缓存 + 读写分离 + ES 搜索 | [docs/06-homework3-distributed-cache-rw-search.md](docs/06-homework3-distributed-cache-rw-search.md) |
+| 高并发写：秒杀 / Kafka / Snowflake | [docs/07-high-concurrency-write.md](docs/07-high-concurrency-write.md) |
 
 ## 作业二：一键容器环境（可选）
 
@@ -34,12 +35,20 @@ docker compose up -d --build
 
 详见 [docs/06-homework3-distributed-cache-rw-search.md](docs/06-homework3-distributed-cache-rw-search.md)。
 
+## 高并发写（秒杀 + Kafka）
+
+- **秒杀**：`POST /api/v1/orders/seckill`，轮询 `GET /api/v1/orders/result/{requestId}`。
+- 需 **Kafka**（默认 `localhost:9092`，可用环境变量 `KAFKA_BOOTSTRAP_SERVERS`）。`docker compose` 已包含 Kafka + ZooKeeper。
+
+详见 [docs/07-high-concurrency-write.md](docs/07-high-concurrency-write.md)。
+
 ## 环境要求
 
 - JDK 17+
 - Maven 3.8+
 - MySQL 8.x（本地或远程）
-- Redis 7+（**启用商品详情缓存时**需要；仅跑作业一可暂不装，作业二推荐用 `docker compose` 自带 Redis）
+- Redis 7+（商品详情缓存与秒杀预扣库存）
+- Apache Kafka 3.x（秒杀异步建单；`docker compose` 已包含）
 
 ## 数据库准备
 
@@ -73,7 +82,10 @@ mvn spring-boot:run
 - `GET /api/v1/users/me` — 当前用户（需 `Authorization: Bearer <token>`）  
 - `GET /api/v1/products` — 商品列表  
 - `GET /api/v1/inventory/{productId}` — 库存查询  
-- `POST /api/v1/orders` — 创建订单（需登录）  
+- `POST /api/v1/orders` — 创建订单（Snowflake ID，需登录）  
+- `POST /api/v1/orders/seckill` — 秒杀（Redis+Kafka，需登录）  
+- `GET /api/v1/orders/result/{requestId}` — 秒杀结果轮询（需登录）  
+- `GET /api/v1/orders/{orderId}` — 按订单号查询（需登录）  
 - `GET /api/v1/orders` — 我的订单（需登录）  
 
 详细定义见 [docs/02-api.md](docs/02-api.md)。

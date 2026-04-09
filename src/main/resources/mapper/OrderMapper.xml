@@ -3,14 +3,21 @@
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.flashsale.order.OrderMapper">
 
-    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO orders (user_id, product_id, quantity, status)
-        VALUES (#{userId}, #{productId}, #{quantity}, #{status})
+    <insert id="insert">
+        INSERT INTO orders (id, user_id, product_id, quantity, status, request_id)
+        VALUES (#{id}, #{userId}, #{productId}, #{quantity}, #{status}, #{requestId})
     </insert>
+
+    <select id="findById" resultType="com.example.flashsale.order.model.Order">
+        SELECT id, user_id AS userId, product_id AS productId, quantity,
+               status, request_id AS requestId, created_at AS createdAt
+        FROM orders
+        WHERE id = #{id}
+    </select>
 
     <select id="listByUserId" resultType="com.example.flashsale.order.model.Order">
         SELECT id, user_id AS userId, product_id AS productId, quantity,
-               status, created_at AS createdAt
+               status, request_id AS requestId, created_at AS createdAt
         FROM orders
         WHERE user_id = #{userId}
         ORDER BY id DESC

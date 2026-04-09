@@ -9,4 +9,13 @@
         FROM inventory
         WHERE product_id = #{productId}
     </select>
+
+    <!-- 乐观锁扣减，防止超卖 -->
+    <update id="decrementAvailable">
+        UPDATE inventory
+        SET available_qty = available_qty - #{quantity},
+            version = version + 1
+        WHERE product_id = #{productId}
+          AND available_qty >= #{quantity}
+    </update>
 </mapper>

@@ -29,13 +29,16 @@ CREATE TABLE IF NOT EXISTS inventory (
     CONSTRAINT fk_inventory_product FOREIGN KEY (product_id) REFERENCES products (id)
 );
 
+-- 订单 ID：Snowflake；秒杀异步幂等：request_id 唯一（Kafka 重复消费时插入失败即忽略）
 CREATE TABLE IF NOT EXISTS orders (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    id BIGINT PRIMARY KEY,
     user_id BIGINT NOT NULL,
     product_id BIGINT NOT NULL,
     quantity INT NOT NULL,
     status VARCHAR(32) NOT NULL DEFAULT 'CREATED',
+    request_id VARCHAR(64) NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_orders_request_id (request_id),
     CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users (id),
     CONSTRAINT fk_orders_product FOREIGN KEY (product_id) REFERENCES products (id)
 );

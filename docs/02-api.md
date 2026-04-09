@@ -128,8 +128,22 @@
 
 | 方法 | 路径 | 说明 | 鉴权 |
 |------|------|------|------|
-| POST | `/api/v1/orders` | 创建订单（示例：不落库扣库存） | 是 |
+| POST | `/api/v1/orders/seckill` | 秒杀：Redis 扣库存 + Kafka 异步落库（Snowflake 订单号在消费者生成） | 是 |
+| GET | `/api/v1/orders/result/{requestId}` | 秒杀异步结果轮询（就绪前 `code=20200`） | 是 |
+| GET | `/api/v1/orders/{orderId}` | 按 Snowflake 订单号查询（仅本人） | 是 |
+| POST | `/api/v1/orders` | 普通下单：同步写库 + 乐观锁扣库存，订单号 Snowflake | 是 |
 | GET | `/api/v1/orders` | 当前用户订单列表 | 是 |
+
+### POST `/api/v1/orders/seckill`
+
+**请求体**
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| productId | long | 是 | 商品 ID |
+| quantity | int | 否 | 默认 1；同一用户对同一商品仅允许成功一次（Redis 幂等键） |
+
+成功时 **HTTP 202**，`data` 含 `requestId`，客户端轮询 `GET /api/v1/orders/result/{requestId}`。冲突时 **HTTP 409**（重复秒杀、库存不足等）。
 
 ### POST `/api/v1/orders`
 

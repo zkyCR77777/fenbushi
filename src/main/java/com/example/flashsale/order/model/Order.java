@@ -9,6 +9,8 @@ public class Order {
     private Long productId;
     private Integer quantity;
     private String status;
+    /** 秒杀异步链路幂等键，普通下单为空 */
+    private String requestId;
     private LocalDateTime createdAt;
 
     public Long getId() {
@@ -49,6 +51,14 @@ public class Order {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getRequestId() {
+        return requestId;
+    }
+
+    public void setRequestId(String requestId) {
+        this.requestId = requestId;
     }
 
     public LocalDateTime getCreatedAt() {
